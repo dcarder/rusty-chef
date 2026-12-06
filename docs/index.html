@@ -64,6 +64,12 @@
     @keyframes rc-sway2{from{transform:skewX(-7deg)}to{transform:skewX(7deg)}}
     @media (max-width:760px){.hero-steam{left:67.73%;width:17.97%}}
     @media (prefers-reduced-motion:reduce){.hero-steam .w,.hero-steam .w path{animation:none;opacity:.55;transform:none}}
+    .hero-eye{position:absolute;transform:translateZ(33px);pointer-events:none}
+    .hero-eye.e1{left:25.85%;top:38.64%;width:8.10%}.hero-eye.e2{left:36.98%;top:40.20%;width:7.82%}
+    .hero-eye img{display:block;width:100%;height:auto;transform-origin:50% 12%;animation:rc-blink 4.6s infinite}
+    @keyframes rc-blink{0%,88%,100%{transform:rotate(9deg) scaleY(1) rotate(-9deg)}91%{transform:rotate(9deg) scaleY(.08) rotate(-9deg)}94%{transform:rotate(9deg) scaleY(1) rotate(-9deg)}}
+    @media (max-width:760px){.hero-eye.e1{left:31.86%;width:6.08%}.hero-eye.e2{left:40.22%;width:5.87%}}
+    @media (prefers-reduced-motion:reduce){.hero-eye img{animation:none}}
     @media (max-width:760px){.hero-spatula{left:45.54%;width:24.05%}.hero-patty{left:67.86%;width:15.69%}}
     @media (prefers-reduced-motion:reduce){.hero-spatula img,.hero-patty img{animation:none;transform:none}}
   </style>
@@ -89,6 +95,7 @@
           <div class="hero-3d-card">
             <span class="hero-3d-layer l4" aria-hidden="true"></span><span class="hero-3d-layer l3" aria-hidden="true"></span><span class="hero-3d-layer l2" aria-hidden="true"></span><span class="hero-3d-layer l1" aria-hidden="true"></span>
             <img class="hero-img" src="/rusty-cover-flip.jpg" alt="The Rusty Chef, our robot chef mascot, flipping a cheeseburger" width="560" height="560" fetchpriority="high" onerror="this.closest('.hero-3d').style.display='none'">
+            <span class="hero-eye e1" aria-hidden="true"><img src="/assets/rusty-eye1.png" alt="" width="88" height="56"></span><span class="hero-eye e2" aria-hidden="true"><img src="/assets/rusty-eye2.png" alt="" width="85" height="56"></span>
             <svg class="hero-steam" viewBox="0 0 260 400" aria-hidden="true"><g class="w w1"><path d="M120 390 C 70 330, 175 290, 125 225 S 85 130, 140 60" stroke-width="46"/></g><g class="w w2"><path d="M165 395 C 205 340, 120 300, 170 240 S 205 150, 160 95" stroke-width="38"/></g><g class="w w3"><path d="M95 395 C 60 350, 120 320, 95 270 S 70 200, 105 150" stroke-width="30"/></g></svg>
             <span class="hero-spatula" aria-hidden="true"><img src="/assets/rusty-spatula.png" alt="" width="348" height="118"></span>
             <span class="hero-patty" aria-hidden="true"><img src="/assets/rusty-patty.png" alt="" width="227" height="176"></span>
