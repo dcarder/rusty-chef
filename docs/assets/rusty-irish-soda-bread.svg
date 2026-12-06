@@ -72,7 +72,7 @@
 @keyframes k49{0.00%{opacity:0}82.93%{opacity:0}84.04%{opacity:1}97.87%{opacity:1}98.94%{opacity:0}100.00%{opacity:0}}
 @keyframes k50{0.00%{transform:translateX(340px);opacity:0}82.93%{transform:translateX(340px);opacity:0}86.17%{transform:translateX(-12px);opacity:1;animation-timing-function:ease-out}87.23%{transform:translateX(0);opacity:1}98.14%{transform:translateX(0);opacity:1}100.00%{transform:translateX(0);opacity:0}}
 @keyframes k51{0.00%{transform:scale(0);opacity:0}87.23%{transform:scale(0);opacity:0}88.83%{transform:scale(1.2);opacity:1}90.96%{transform:scale(.9);opacity:1}97.34%{transform:scale(0);opacity:0}100.00%{transform:scale(0);opacity:0}}
-@keyframes k52{0.00%{transform:translateX(360px);opacity:0}13.78%{transform:translateX(360px);opacity:0}16.76%{transform:translateX(0);opacity:1;animation-timing-function:ease-out}38.83%{transform:translateX(0);opacity:1;animation-timing-function:ease-in}41.49%{transform:translateX(-380px);opacity:0}100.00%{transform:translateX(-380px);opacity:0}}
+@keyframes k52{0.00%{transform:translateX(360px);opacity:0}13.78%{transform:translateX(360px);opacity:0}16.76%{transform:translateX(0);opacity:1;animation-timing-function:ease-out}38.83%{transform:translateX(0);opacity:1;animation-timing-function:ease-in}41.49%{transform:translateX(360px);opacity:0}100.00%{transform:translateX(360px);opacity:0}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}.caps text:last-child{opacity:1}}
 </style>
 <rect width="800" height="600" fill="#2f5b58"/>

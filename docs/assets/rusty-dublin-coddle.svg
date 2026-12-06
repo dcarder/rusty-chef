@@ -94,7 +94,7 @@
 @keyframes k71{0.00%{opacity:0}80.19%{opacity:0}81.48%{opacity:1}97.53%{opacity:1}98.77%{opacity:0}100.00%{opacity:0}}
 @keyframes k72{0.00%{transform:translateX(340px);opacity:0}80.19%{transform:translateX(340px);opacity:0}83.95%{transform:translateX(-12px);opacity:1;animation-timing-function:ease-out}85.19%{transform:translateX(0);opacity:1}97.84%{transform:translateX(0);opacity:1}100.00%{transform:translateX(0);opacity:0}}
 @keyframes k73{0.00%{transform:scale(0);opacity:0}85.19%{transform:scale(0);opacity:0}87.04%{transform:scale(1.2);opacity:1}89.51%{transform:scale(.9);opacity:1}96.91%{transform:scale(0);opacity:0}100.00%{transform:scale(0);opacity:0}}
-@keyframes k74{0.00%{transform:translateX(0);opacity:1}77.16%{transform:translateX(0);opacity:1;animation-timing-function:ease-in}80.25%{transform:translateX(-380px);opacity:0}100.00%{transform:translateX(-380px);opacity:0}}
+@keyframes k74{0.00%{transform:translateX(0);opacity:1}77.16%{transform:translateX(0);opacity:1;animation-timing-function:ease-in}80.25%{transform:translateX(360px);opacity:0}100.00%{transform:translateX(360px);opacity:0}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}.caps text:last-child{opacity:1}}
 </style>
 <rect width="800" height="600" fill="#2f5b58"/>

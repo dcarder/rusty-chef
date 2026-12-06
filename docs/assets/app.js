@@ -777,6 +777,7 @@
 
   // ---------- Saved page ----------
   RC.initSaved = function () {
+    var RC_ANIM = ["black-bean-soup", "cabbage-stir-fry", "coconut-rice", "fried-ravioli", "spanish-rice", "pizzeria-garlic-knots", "skillet-cornbread", "swedish-pancakes", "kladdkaka", "zuppa-toscana", "kung-pao-chicken", "sweet-and-sour-chicken", "boxty", "colcannon", "dublin-coddle", "irish-beef-stew", "irish-soda-bread"];
     var el = document.getElementById("saved-list"), s = getSaved();
     var list = window.RC_RECIPES.filter(function (r) { return s.indexOf(r.s) !== -1; });
     if (!list.length) {
@@ -786,7 +787,7 @@
     }
     el.innerHTML = '<ul class="cards">' + list.map(function (r) {
       return '<li class="card"><a href="/recipes/' + esc(r.s) + '.html">' +
-        (r.ph ? '<img class="card-photo" src="https://images.unsplash.com/' + esc(r.ph) + '?auto=format&amp;fit=crop&amp;w=400&amp;h=300&amp;q=70" alt="" width="400" height="300" loading="lazy">' : "") +
+        (r.ph ? '<img class="card-photo" src="https://images.unsplash.com/' + esc(r.ph) + '?auto=format&amp;fit=crop&amp;w=400&amp;h=300&amp;q=70" alt="" width="400" height="300" loading="lazy">' : (RC_ANIM.indexOf(r.s) !== -1 ? '<img class="card-photo" src="/assets/rusty-' + esc(r.s) + '.svg" alt="" width="400" height="300" loading="lazy">' : "")) +
         '<span class="tag">' + esc(r.c) + "</span><h3>" + esc(r.t) +
         "</h3><p>" + esc(r.d) + '</p><span class="meta">' + r.m + " min</span></a></li>";
     }).join("") + "</ul>";
