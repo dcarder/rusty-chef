@@ -45,6 +45,20 @@
     @keyframes rc-sway{0%,100%{transform:rotateX(5deg) rotateY(-9deg) translateY(0)}50%{transform:rotateX(-3deg) rotateY(9deg) translateY(-8px)}}
     @media (max-width:760px){.hero-3d{order:-1;width:100%;max-width:440px;margin:0 auto}.hero-3d .hero-img{aspect-ratio:4/3;max-height:none;object-fit:cover}}
     @media (prefers-reduced-motion:reduce){.hero-3d-sway{animation:none}.hero-3d-card{transform:rotateX(4deg) rotateY(-8deg)!important}}
+    /* Rusty flips the burger */
+    .hero-patty{position:absolute;left:73.78%;top:55.57%;width:20.88%;transform:translateZ(34px);transform-style:preserve-3d;pointer-events:none;perspective:500px}
+    .hero-patty img{display:block;width:100%;height:auto;backface-visibility:visible;transform-origin:50% 55%;filter:drop-shadow(0 6px 6px rgba(0,0,0,.45));animation:rc-flip 3.2s cubic-bezier(.45,.05,.55,.95) infinite}
+    @keyframes rc-flip{
+      0%,12%{transform:translate(-34%,30%) rotateZ(-10deg) rotateX(0deg)}
+      20%{transform:translate(-26%,18%) rotateZ(-6deg) rotateX(40deg)}
+      45%{transform:translate(-4%,-62%) rotateZ(6deg) rotateX(190deg)}
+      68%{transform:translate(-18%,4%) rotateZ(-4deg) rotateX(320deg)}
+      78%{transform:translate(-34%,34%) rotateZ(-10deg) rotateX(360deg)}
+      84%{transform:translate(-34%,27%) rotateZ(-10deg) rotateX(360deg)}
+      90%,100%{transform:translate(-34%,30%) rotateZ(-10deg) rotateX(360deg)}
+    }
+    @media (max-width:760px){.hero-patty{left:67.86%;width:15.69%}}
+    @media (prefers-reduced-motion:reduce){.hero-patty img{animation:none;transform:none}}
   </style>
 </head>
 <body>
@@ -67,7 +81,8 @@
         <div class="hero-3d-sway">
           <div class="hero-3d-card">
             <span class="hero-3d-layer l4" aria-hidden="true"></span><span class="hero-3d-layer l3" aria-hidden="true"></span><span class="hero-3d-layer l2" aria-hidden="true"></span><span class="hero-3d-layer l1" aria-hidden="true"></span>
-            <img class="hero-img" src="/copilot_image_1777179019874-1.jpeg" alt="The Rusty Chef, our robot chef mascot" width="560" height="560" fetchpriority="high" onerror="this.closest('.hero-3d').style.display='none'">
+            <img class="hero-img" src="/rusty-cover-flip.jpg" alt="The Rusty Chef, our robot chef mascot, flipping a cheeseburger" width="560" height="560" fetchpriority="high" onerror="this.closest('.hero-3d').style.display='none'">
+            <span class="hero-patty" aria-hidden="true"><img src="/assets/rusty-patty.png" alt="" width="227" height="176"></span>
             <span class="hero-3d-glare" aria-hidden="true"></span>
           </div>
         </div>
