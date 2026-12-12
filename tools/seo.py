@@ -439,7 +439,38 @@ def hide_unpictured(recipes):
     return shown, hidden
 
 
+# ---------------------------------------------------------------- Daniel's notes
+def add_notes():
+    """Add a 'From Daniel's kitchen' note from tools/notes.json to recipes that lack one."""
+    notes_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "notes.json")
+    if not os.path.exists(notes_path):
+        return 0
+    with open(notes_path, encoding="utf-8") as f:
+        notes = json.load(f)
+    added = 0
+    for slug, text in notes.items():
+        path = p("recipes", "%s.html" % slug)
+        if not os.path.exists(path):
+            continue
+        s = read(path)
+        if "daniel-note" in s:
+            continue
+        aside = ('<aside class="daniel-note">\n'
+                 '        <p class="daniel-note-title">From Daniel\'s kitchen &#9829;</p>\n'
+                 '        <p>%s<span class="sig">&ndash; Daniel</span></p>\n'
+                 '      </aside>\n      ' % html.escape(text, quote=False))
+        art = s.find("<article>")
+        h2 = s.find("<h2>", art)
+        if art < 0 or h2 < 0:
+            continue
+        s = s[:h2] + aside + s[h2:]
+        write(path, s)
+        added += 1
+    return added
+
+
 def main():
+    print("notes added: %d" % add_notes())
     recipes, hidden = hide_unpictured(load_recipes())
     images = share_images(recipes)
     no_image = fix_recipe_pages(recipes, images)
