@@ -319,6 +319,10 @@ def build_ingredient_pages(recipes):
                [{"@context": "https://schema.org", "@type": "CollectionPage",
                  "name": "Recipes by ingredient", "url": hub_url}])
     write(p("ingredients", "index.html"), hub)
+    for old in glob.glob(p("ingredients", "*.html")):
+        key = os.path.basename(old)[:-5]
+        if key != "index" and key not in groups:
+            os.remove(old)
     urls.insert(0, hub_url)
     return urls
 
@@ -370,8 +374,73 @@ def rebuild_sitemap(extra_urls):
     return len(urls)
 
 
+# ---------------------------------------------------------------- hide photo-less recipes
+def has_picture(r):
+    return bool(r.get("ph")) or os.path.exists(p("assets", "rusty-%s.svg" % r["s"]))
+
+
+def hide_unpictured(recipes):
+    """Hide recipes with no photo and no Rusty illustration.
+
+    Their pages stay (old links keep working) but get noindex; they are taken
+    out of the recipe data (Pantry Tool, My Kitchen, search), every card list,
+    every in-text link and the sitemap. Add a photo id or an
+    assets/rusty-<slug>.svg and the recipe comes back on the next run.
+    """
+    hidden = [r["s"] for r in recipes if not has_picture(r)]
+    shown = [r for r in recipes if has_picture(r)]
+    old_total, new_total = len(recipes), len(shown)
+    if not hidden:
+        return shown, hidden
+
+    # Recipe data used by the Pantry Tool and other scripts.
+    path = p("assets", "recipes-data.js")
+    s = read(path)
+    start = s.index("[", s.index("window.RC_RECIPES"))
+    _, end = json.JSONDecoder().raw_decode(s[start:])
+    s = s[:start] + json.dumps(shown, ensure_ascii="\\u" in s[start:start + end]) + s[start + end:]
+    write(path, s)
+
+    alt = "|".join(re.escape(h) for h in hidden)
+    card_re = re.compile(r'<li class="card"><a href="/recipes/(?:%s)\.html">.*?</li>' % alt, re.S)
+    link_re = re.compile(r'<a href="/recipes/(?:%s)\.html"[^>]*>(.*?)</a>' % alt, re.S)
+    count_re = re.compile(r"\b%d(?=\s+(?:tested\s+|easy\s+)?(?:pantry\s+)?recipes)|(?<=Recipes</a>: )%d\b"
+                          % (old_total, old_total))
+    empty_re = re.compile(r'\s*<aside>\s*<h2>[^<]*</h2>\s*<ul class="cards"></ul>\s*</aside>')
+
+    for path in glob.glob(p("**", "*.html"), recursive=True):
+        s = orig = read(path)
+        own = os.path.basename(path)[:-5] in hidden and os.sep + "recipes" + os.sep in path
+        s = card_re.sub("", s)
+        s = empty_re.sub("", s)
+        if not own:
+            s = link_re.sub(r"\1", s)
+        if old_total != new_total:
+            s = count_re.sub(str(new_total), s)
+        if own and 'name="robots"' not in s:
+            s = s.replace("</head>", '  <meta name="robots" content="noindex, follow">\n</head>', 1)
+        if s != orig:
+            write(path, s)
+
+    # Copycat count on the home page ("14 restaurant favorites").
+    n_skip = len(set(card_slugs(read(p("skip-the-restaurant.html")))))
+    s = read(p("index.html"))
+    write(p("index.html"), re.sub(r"\b\d+(?= restaurant favorites)", str(n_skip), s))
+
+    # Per-page counts on cuisine pages ("(5 recipes)", "5 easy Irish recipes").
+    for path in sorted(glob.glob(p("cuisines", "*.html"))):
+        s = read(path)
+        n = len(set(card_slugs(s)))
+        s = re.sub(r'<span class="count">\(\d+ recipes?\)</span>',
+                   '<span class="count">(%d recipe%s)</span>' % (n, "" if n == 1 else "s"), s)
+        s = re.sub(r'(<meta (?:name="description"|property="og:description") content=")\d+(?= easy)',
+                   lambda m: m.group(1) + str(n), s)
+        write(path, s)
+    return shown, hidden
+
+
 def main():
-    recipes = load_recipes()
+    recipes, hidden = hide_unpictured(load_recipes())
     images = share_images(recipes)
     no_image = fix_recipe_pages(recipes, images)
     fix_list_pages()
@@ -381,6 +450,7 @@ def main():
     # Ingredient pages carry list data already; recipes index gets a fresh ItemList.
     fix_list_pages()
     n = rebuild_sitemap(ing_urls)
+    print("hidden (no picture): %d" % len(hidden))
     print("share images: %d" % len(images))
     print("ingredient pages: %d" % (len(ing_urls) - 1))
     print("sitemap urls: %d" % n)
