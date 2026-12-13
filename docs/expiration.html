@@ -35,7 +35,12 @@
     .xwarn-bad{background:#fbe0d9;border:1px solid #e3a493;color:#8a2412}
     .xwarn-ok{background:#e3f1df;border:1px solid #b9d9b1;color:#2d5f27}
     .xwarn a{color:inherit;font-weight:600}
-    .xcal{margin:4px 0 16px}
+    .xalarm p{margin:0 0 8px}
+    .xalarm-btns{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}
+    .xnudge{background:#fff7e0;border:2px solid #e0a412;border-radius:10px;padding:10px 14px;margin:0 0 14px;font-family:var(--sans)}
+    .xg summary{cursor:pointer;font-weight:600;margin:4px 0}
+    .xg ul{list-style:none;padding:0;margin:4px 0}.xg li{padding:6px 0;border-bottom:1px solid var(--line)}
+    .xg a{font-weight:600}.xg a.xdone::after{content:" \2713";color:#2d6a2d}
   </style>
 </head>
 <body>
@@ -57,7 +62,7 @@
         <li><strong>Take a picture of your receipt.</strong> Rusty reads it and lists the groceries you bought.</li>
         <li><strong>Get an expiration date for each item.</strong> Dates are estimates based on how long that food usually keeps in the fridge or pantry.</li>
         <li><strong>Fix any date that's wrong.</strong> If the package says something different, just tap the date and change it.</li>
-        <li><strong>Get a warning the day before.</strong> This page shows what expires tomorrow every time you open it. Add the reminders to your phone's calendar and you'll get an alert at 9am the day before, even when you're not on the site.</li>
+        <li><strong>Your phone goes off the day before.</strong> Tap <strong>&#128276; Set alarm</strong> and Rusty adds an alarm to your phone's calendar for 9am the day before each item expires. It works even when this site is closed. This page also shows what expires tomorrow every time you open it.</li>
       </ol>
       <p class="muted small">Your receipt is read on your own phone and never uploaded. Your list is saved in this browser only, and it's the same list as <a href="/kitchen.html">My Kitchen</a>, where you can see recipes that use up what's about to expire.</p>
     </section>
@@ -77,8 +82,7 @@
     </section>
 
     <h2>Your food, soonest to expire first</h2>
-    <p class="xcal"><button type="button" class="btn" id="x-cal" hidden>&#128276; Add reminders to my calendar</button></p>
-    <p class="muted small" id="x-cal-help" hidden>Open the downloaded file and choose <strong>Add to Calendar</strong>. You'll get an alert at 9am the day before each item expires. On iPhone, tap the downloads arrow in Safari's address bar first. If you change a date later, add the reminders again.</p>
+    <div id="x-calbox"></div>
     <ul class="klist" id="x-list"></ul>
 
     <section class="kpanel">
@@ -88,6 +92,7 @@
         <label class="kdate">Expires <input type="date" id="x-date"></label>
         <button type="button" class="btn" id="x-add">Add</button>
       </div>
+      <div class="kremind ktop" id="x-added" hidden></div>
     </section>
   </main>
   <footer class="site-footer">
@@ -108,7 +113,7 @@
   <script src="/assets/recipes-data.js?v=202611191240"></script>
   <script src="/assets/receipt.js?v=202611191240"></script>
   <script src="/assets/kitchen.js?v=202612131215"></script>
-  <script src="/assets/expiration.js?v=202612131215"></script>
+  <script src="/assets/expiration.js?v=202612131235"></script>
   <script>RC_EXPIRY_init();</script>
 </body>
 </html>

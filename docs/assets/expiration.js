@@ -50,8 +50,88 @@
     }
 
     var warnEl = document.getElementById("x-warn"), listEl = document.getElementById("x-list");
-    var scanEl = document.getElementById("x-scan"), calEl = document.getElementById("x-cal");
+    var scanEl = document.getElementById("x-scan"), calBox = document.getElementById("x-calbox");
     var selEl = document.getElementById("x-item"), dateEl = document.getElementById("x-date");
+    var addedEl = document.getElementById("x-added");
+
+    // ---- phone alarms: a calendar event at 9am the day before, with an alert ----
+    // No server needed: the phone's own calendar makes it go off.
+    var UA = navigator.userAgent || "";
+    var isIOS = /iPhone|iPad|iPod/.test(UA) || (/Macintosh/.test(UA) && "ontouchend" in document);
+    var isAndroid = /Android/.test(UA);
+    var inApp = /FBAN|FBAV|Instagram|Line\/|Snapchat|TikTok|Twitter/i.test(UA);
+    var alarms = load("rc_alarms", {}); // "key|date" -> 1 once an alarm was added for that date
+    function akey(it) { return it.k + "|" + it.d; }
+    (function prune() {
+      var keep = {}; items.forEach(function (it) { if (alarms[akey(it)]) keep[akey(it)] = 1; });
+      alarms = keep; save("rc_alarms", alarms);
+    })();
+    function needsAlarm(it) { var n = daysLeft(it.d); return n !== null && n >= 1; }
+    // 9am the day before. If that time has already passed (it expires tomorrow), go off in 15 minutes instead.
+    function alarmAt(it) {
+      var d = parse(it.d); d.setDate(d.getDate() - 1); d.setHours(9, 0, 0, 0);
+      var soon = new Date(Date.now() + 15 * 60000); soon.setSeconds(0, 0);
+      return d < soon ? soon : d;
+    }
+    function stamp(d) { return d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + "T" + pad(d.getHours()) + pad(d.getMinutes()) + "00"; }
+    function endOf(d) { return new Date(d.getTime() + 15 * 60000); }
+    function aTitle(it) { return labels[it.k] + " expires tomorrow (The Rusty Chef)"; }
+    function aDetails(it) { return "Your " + labels[it.k].toLowerCase() + " is good until " + niceDate(it.d) + ". Ideas for using it up: https://therustychef.com/kitchen.html"; }
+    function escI(s) { return s.replace(/\\/g, "\\\\").replace(/([,;])/g, "\\$1"); }
+    function icsFor(list) {
+      var now = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+/, ""), ev = [];
+      list.forEach(function (it) {
+        var d = alarmAt(it);
+        ev.push("BEGIN:VEVENT", "UID:" + it.k + "-" + it.d + "@therustychef.com", "DTSTAMP:" + now,
+          "DTSTART:" + stamp(d), "DTEND:" + stamp(endOf(d)), "SUMMARY:" + escI(aTitle(it)),
+          "DESCRIPTION:" + escI(aDetails(it)), "URL:https://therustychef.com/expiration.html",
+          "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + escI(aTitle(it)), "TRIGGER:PT0M", "END:VALARM", "END:VEVENT");
+      });
+      return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//The Rusty Chef//Expiration//EN"].concat(ev, ["END:VCALENDAR"]).join("\r\n");
+    }
+    function gLink(it) {
+      var d = alarmAt(it);
+      return "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent(aTitle(it)) +
+        "&dates=" + stamp(d) + "/" + stamp(endOf(d)) + "&details=" + encodeURIComponent(aDetails(it));
+    }
+    function whenText(it) {
+      var d = alarmAt(it);
+      return d.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }) + " at " + d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+    }
+    var IOS_STEPS = '<div class="ksteps" data-steps hidden><p><strong>Almost done! On iPhone:</strong></p><ol>' +
+      '<li>Tap the <strong>&#11015; downloads arrow</strong> on the left of Safari\'s address bar (it may be inside the <strong>&#7424;A</strong> menu).</li>' +
+      '<li>Tap the file <strong>rusty-chef-alarms</strong>.</li><li>Tap <strong>Add All</strong> (or <strong>Add to Calendar</strong>). Done!</li></ol>' +
+      (inApp ? '<p class="muted small">Opened this from Facebook, Instagram or another app? Open the page in Safari first. Calendar files don\'t work inside those apps.</p>' : "") + "</div>";
+    var OTHER_STEPS = '<div class="ksteps" data-steps hidden><p>Open the downloaded file and choose <strong>Add</strong> or <strong>Save</strong>.</p></div>';
+    function alarmHTML(list, heading) {
+      list = list.filter(needsAlarm);
+      if (!list.length) return "";
+      var keys = esc(list.map(akey).join(","));
+      var apple = '<a class="btn' + (isAndroid ? " btn-ghost" : "") + '" data-alarm-all="' + keys + '" href="data:text/calendar;charset=utf-8,' +
+        encodeURIComponent(icsFor(list)) + '" download="rusty-chef-alarms.ics">' +
+        (isIOS ? "&#128276; Set " + (list.length > 1 ? list.length + " alarms" : "alarm") + " on my iPhone" : (isAndroid ? "Other calendar app" : "&#128276; Apple / Outlook calendar")) + "</a>";
+      var g;
+      if (list.length === 1) {
+        g = '<a class="btn' + (isAndroid ? "" : " btn-ghost") + '" target="_blank" rel="noopener" data-alarm="' + esc(akey(list[0])) + '" href="' + esc(gLink(list[0])) + '">' +
+          (isAndroid ? "&#128276; Set alarm in Google Calendar" : "Google Calendar") + "</a>";
+      } else {
+        g = '<details class="xg"' + (isAndroid ? " open" : "") + "><summary>" + (isAndroid ? "&#128276; Set alarms in Google Calendar (tap each one)" : "Use Google Calendar instead (tap each one)") + "</summary><ul>" +
+          list.map(function (it) {
+            return '<li><a target="_blank" rel="noopener" data-alarm="' + esc(akey(it)) + '" href="' + esc(gLink(it)) + '">&#128276; ' + esc(labels[it.k]) + "</a> <span class=\"muted small\">goes off " + esc(whenText(it)) + "</span></li>";
+          }).join("") + "</ul></details>";
+      }
+      return '<div class="xalarm">' + (heading ? "<p><strong>" + heading + "</strong></p>" : "") +
+        '<div class="xalarm-btns">' + (isAndroid ? g + apple : apple + g) + "</div>" + (isIOS ? IOS_STEPS : OTHER_STEPS) +
+        '<p class="muted small">Your phone goes off at 9am the day before each item expires (or in 15 minutes if that time has already passed). Make sure notifications are on for your calendar app.</p></div>';
+    }
+    root.addEventListener("click", function (e) {
+      var all = e.target.closest("[data-alarm-all]"), one = e.target.closest("[data-alarm]");
+      if (!all && !one) return;
+      (all ? all.getAttribute("data-alarm-all") : one.getAttribute("data-alarm")).split(",").forEach(function (k) { alarms[k] = 1; });
+      save("rc_alarms", alarms);
+      if (all) { var box = all.closest(".xalarm"), st = box && box.querySelector("[data-steps]"); if (st) st.hidden = false; }
+      if (one) { one.classList.add("xdone"); }
+    });
 
     // ---- warnings: what expires tomorrow, today, or already has ----
     function renderWarn() {
@@ -67,6 +147,10 @@
       if (past.length) h += '<div class="xwarn xwarn-bad"><strong>Past the date: ' + list(past) + '.</strong> Check before eating, and tap "Used it" or fix the date if it\'s still good.</div>';
       if (!h && items.length) h = '<div class="xwarn xwarn-ok">&#9989; Nothing expires tomorrow. We\'ll show a warning here the day before anything does.</div>';
       warnEl.innerHTML = h;
+      var missing = items.filter(function (it) { return needsAlarm(it) && !alarms[akey(it)]; });
+      calBox.innerHTML = missing.length ? '<div class="xnudge">' + alarmHTML(missing,
+        "&#128276; " + (missing.length === 1 ? "1 item doesn't" : missing.length + " items don't") + " have a phone alarm yet: " +
+        list(missing.map(function (it) { return esc(labels[it.k].toLowerCase()); })) + ".") + "</div>" : "";
     }
 
     function badge(n) {
@@ -87,11 +171,11 @@
         var lbl = esc(labels[it.k]);
         return '<li class="krow"><div class="kname"><strong>' + lbl + "</strong>" + (it.q > 1 ? '<span class="kcount">&times;' + it.q + "</span>" : "") + badge(daysLeft(it.d)) + "</div>" +
           '<div class="kactions"><label class="kdate">Expires <input type="date" data-date="' + esc(it.k) + '" value="' + esc(it.d || "") + '" aria-label="Expiration date for ' + lbl + '"></label>' +
-          '<button type="button" class="btn btn-ghost ksmall" data-used="' + esc(it.k) + '">&#10003; Used it</button></div></li>';
+          (needsAlarm(it) ? '<button type="button" class="btn btn-ghost ksmall" data-panel="' + esc(it.k) + '" aria-expanded="false">' + (alarms[akey(it)] ? "&#9989; Alarm set" : "&#128276; Set alarm") + "</button>" : "") +
+          '<button type="button" class="btn btn-ghost ksmall" data-used="' + esc(it.k) + '">&#10003; Used it</button></div>' +
+          '<div class="kremind" id="xr-' + esc(it.k) + '" hidden></div></li>';
       }).join("") : '<li class="muted">Nothing here yet. Scan a receipt above, or add an item below.</li>';
       renderWarn();
-      var soon = items.filter(function (it) { var n = daysLeft(it.d); return n !== null && n >= 1; });
-      calEl.hidden = !soon.length;
     }
 
     listEl.addEventListener("change", function (e) {
@@ -101,6 +185,15 @@
       store(); render();
     });
     listEl.addEventListener("click", function (e) {
+      var pb = e.target.closest("[data-panel]");
+      if (pb) {
+        var pk = pb.getAttribute("data-panel"), pit = items.filter(function (x) { return x.k === pk; })[0], panel = document.getElementById("xr-" + pk);
+        if (!pit || !panel) return;
+        if (!panel.hidden) { panel.hidden = true; pb.setAttribute("aria-expanded", "false"); return; }
+        panel.innerHTML = alarmHTML([pit], (alarms[akey(pit)] ? "You already set this alarm. Set it again only if you deleted it." : "Make your phone go off on " + esc(whenText(pit)) + ":"));
+        panel.hidden = false; pb.setAttribute("aria-expanded", "true");
+        return;
+      }
       var b = e.target.closest("[data-used]"); if (!b) return;
       var k = b.getAttribute("data-used");
       items = items.filter(function (it) { return it.k !== k; });
@@ -114,7 +207,10 @@
     selEl.addEventListener("change", function () { dateEl.value = selEl.value ? defaultDate(selEl.value) : ""; });
     document.getElementById("x-add").addEventListener("click", function () {
       if (!selEl.value) { selEl.focus(); return; }
-      putItem(selEl.value, dateEl.value, 1); store(); render();
+      var ak = selEl.value;
+      putItem(ak, dateEl.value, 1); store(); render();
+      var ait = items.filter(function (x) { return x.k === ak; })[0], ah = ait ? alarmHTML([ait], "&#9989; Added " + esc(labels[ak]) + ". Make your phone go off the day before it expires:") : "";
+      addedEl.innerHTML = ah || "<p>&#9989; Added " + esc(labels[ak]) + ".</p>"; addedEl.hidden = false;
       selEl.value = ""; dateEl.value = "";
     });
 
@@ -200,39 +296,16 @@
     scanEl.addEventListener("click", function (e) {
       if (e.target.id === "x-scan-cancel") { scanEl.hidden = true; scanEl.innerHTML = ""; return; }
       if (e.target.id !== "x-scan-add") return;
-      var total = 0;
+      var total = 0, keys = [];
       scanEl.querySelectorAll("[data-scan]:checked").forEach(function (cb) {
         var k = cb.getAttribute("data-scan"), di = scanEl.querySelector('[data-scan-date="' + k + '"]');
         var q = Math.max(1, parseInt(cb.getAttribute("data-n"), 10) || 1);
-        putItem(k, di && di.value ? di.value : null, q); total += q;
+        putItem(k, di && di.value ? di.value : null, q); total += q; keys.push(k);
       });
       store(); render();
-      scanMsg("<p>&#127881; Added <strong>" + total + "</strong> item" + (total === 1 ? "" : "s") + '. Check your list below, and tap <strong>Add reminders to my calendar</strong> to get a heads-up on your phone.</p>');
-    });
-
-    // ---- one calendar file with a 9am reminder the day before each item expires ----
-    function escI(s) { return s.replace(/\\/g, "\\\\").replace(/([,;])/g, "\\$1"); }
-    function stamp(d, h, m) { return d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + "T" + pad(h) + pad(m) + "00"; }
-    calEl.addEventListener("click", function () {
-      var now = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+/, "");
-      var ev = [];
-      items.forEach(function (it) {
-        var n = daysLeft(it.d); if (n === null || n < 1) return;
-        var d = parse(it.d); d.setDate(d.getDate() - 1);
-        var name = labels[it.k], title = name + " expires tomorrow (The Rusty Chef)";
-        ev.push("BEGIN:VEVENT", "UID:" + it.k + "-" + it.d + "@therustychef.com", "DTSTAMP:" + now,
-          "DTSTART:" + stamp(d, 9, 0), "DTEND:" + stamp(d, 9, 15), "SUMMARY:" + escI(title),
-          "DESCRIPTION:" + escI("Your " + name.toLowerCase() + " is good until " + niceDate(it.d) + ". Ideas for using it: https://therustychef.com/kitchen.html"),
-          "URL:https://therustychef.com/expiration.html",
-          "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + escI(title), "TRIGGER:PT0M", "END:VALARM", "END:VEVENT");
-      });
-      if (!ev.length) return;
-      var ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//The Rusty Chef//Expiration//EN"].concat(ev, ["END:VCALENDAR"]).join("\r\n");
-      var a = document.createElement("a");
-      a.href = "data:text/calendar;charset=utf-8," + encodeURIComponent(ics);
-      a.download = "rusty-chef-expiration-reminders.ics";
-      document.body.appendChild(a); a.click(); a.remove();
-      document.getElementById("x-cal-help").hidden = false;
+      var got = items.filter(function (x) { return keys.indexOf(x.k) !== -1; });
+      scanMsg("<p>&#127881; Added <strong>" + total + "</strong> item" + (total === 1 ? "" : "s") + ".</p>" +
+        alarmHTML(got, "Last step: make your phone go off the day before anything expires.") );
     });
 
     // Re-check when the visitor comes back to the tab (dates roll over at midnight).
