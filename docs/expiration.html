@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Expiration Tracker: Scan Your Receipt, Get Warned Before Food Goes Bad | The Rusty Chef</title>
+  <meta name="description" content="Snap a photo of your grocery receipt and get an expiration date for every item. Fix any date, and get a warning the day before something goes bad.">
+  <link rel="canonical" href="https://therustychef.com/expiration.html">
+  <meta name="google-adsense-account" content="ca-pub-5541633299003878">
+  <meta property="og:title" content="Expiration Tracker: Scan Your Receipt, Get Warned Before Food Goes Bad | The Rusty Chef">
+  <meta property="og:description" content="Snap a photo of your grocery receipt and get an expiration date for every item. Fix any date, and get a warning the day before something goes bad.">
+  <meta property="og:url" content="https://therustychef.com/expiration.html">
+  <meta property="og:site_name" content="The Rusty Chef">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://therustychef.com/copilot_image_1777179019874-1.jpeg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap">
+  <link rel="stylesheet" href="/assets/style.css?v=202611201930">
+  <!-- Google Consent Mode: ads and analytics cookies stay off in the EEA, UK and Switzerland until the visitor agrees (Google's consent message, set up in AdSense > Privacy & messaging, records their choice) -->
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("consent","default",{ad_storage:"denied",ad_user_data:"denied",ad_personalization:"denied",analytics_storage:"denied",region:["AT","BE","BG","HR","CY","CZ","DK","EE","FI","FR","DE","GR","HU","IS","IE","IT","LV","LI","LT","LU","MT","NL","NO","PL","PT","RO","SK","SI","ES","SE","GB","CH"],wait_for_update:500});gtag("consent","default",{ad_storage:"granted",ad_user_data:"granted",ad_personalization:"granted",analytics_storage:"granted"});</script>
+  <!-- Google Analytics (only counts visits on therustychef.com, not test copies) -->
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}(function(){if(!/(^|\.)therustychef\.com$/i.test(location.hostname))return;var s=document.createElement("script");s.async=true;s.src="https://www.googletagmanager.com/gtag/js?id=G-HQW1J6XPPS";document.head.appendChild(s);gtag("js",new Date());gtag("config","G-HQW1J6XPPS");})();</script>
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#2b2522">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <style>
+    .xintro{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin:12px 0 20px;font-family:var(--sans)}
+    .xintro h2{margin:0 0 8px;font-size:1.2rem}
+    .xintro ol{margin:0 0 8px;padding-left:22px}.xintro li{margin:4px 0}
+    .xintro p{margin:6px 0 0}
+    .xwarn{border-radius:10px;padding:10px 14px;margin:0 0 10px;font-family:var(--sans)}
+    .xwarn-tom{background:#fdf0cf;border:2px solid #e0a412;color:#5c3e04}
+    .xwarn-bad{background:#fbe0d9;border:1px solid #e3a493;color:#8a2412}
+    .xwarn-ok{background:#e3f1df;border:1px solid #b9d9b1;color:#2d5f27}
+    .xwarn a{color:inherit;font-weight:600}
+    .xcal{margin:4px 0 16px}
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="logo" href="/">The <span>Rusty</span> Chef</a>
+      <button class="menu-toggle" aria-expanded="false" aria-controls="site-nav">&#9776; Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Main"><ul><li><a href="/">Home</a></li><li><a href="/recipes/">Recipes</a></li><li><a href="/pantry.html">Pantry Tool</a></li><li><a href="/kitchen.html">My Kitchen</a></li><li><a href="/expiration.html" aria-current="page">Expiration</a></li><li><a href="/saved.html">Saved</a></li><li><a href="/skip-the-restaurant.html">Skip the Restaurant</a></li><li><a href="/shop.html">Shop</a></li><li><a href="/game.html">Game</a></li><li><a href="/about.html">About</a></li></ul></nav>
+    </div>
+  </header>
+
+  <main class="wide" id="expiry">
+    <h1>Expiration Tracker</h1>
+    <p class="lede">Never throw out forgotten food again. Snap your grocery receipt and Rusty keeps track of when everything goes bad.</p>
+
+    <section class="xintro" aria-labelledby="x-how">
+      <h2 id="x-how">How it works</h2>
+      <ol>
+        <li><strong>Take a picture of your receipt.</strong> Rusty reads it and lists the groceries you bought.</li>
+        <li><strong>Get an expiration date for each item.</strong> Dates are estimates based on how long that food usually keeps in the fridge or pantry.</li>
+        <li><strong>Fix any date that's wrong.</strong> If the package says something different, just tap the date and change it.</li>
+        <li><strong>Get a warning the day before.</strong> This page shows what expires tomorrow every time you open it. Add the reminders to your phone's calendar and you'll get an alert at 9am the day before, even when you're not on the site.</li>
+      </ol>
+      <p class="muted small">Your receipt is read on your own phone and never uploaded. Your list is saved in this browser only, and it's the same list as <a href="/kitchen.html">My Kitchen</a>, where you can see recipes that use up what's about to expire.</p>
+    </section>
+
+    <div id="x-warn" aria-live="polite"></div>
+
+    <section class="kpanel kscan">
+      <h2>&#129534; Scan a receipt</h2>
+      <div class="kscan-btns">
+        <label class="btn" for="x-receipt-cam">&#128247; Take a picture</label>
+        <label class="btn btn-ghost" for="x-receipt-file">Choose a photo</label>
+        <input type="file" id="x-receipt-cam" accept="image/*" capture="environment" hidden>
+        <input type="file" id="x-receipt-file" accept="image/*" hidden>
+      </div>
+      <p class="muted small">Tip: lay it flat in good light and fit just the item lines in the photo.</p>
+      <div id="x-scan" aria-live="polite" hidden></div>
+    </section>
+
+    <h2>Your food, soonest to expire first</h2>
+    <p class="xcal"><button type="button" class="btn" id="x-cal" hidden>&#128276; Add reminders to my calendar</button></p>
+    <p class="muted small" id="x-cal-help" hidden>Open the downloaded file and choose <strong>Add to Calendar</strong>. You'll get an alert at 9am the day before each item expires. On iPhone, tap the downloads arrow in Safari's address bar first. If you change a date later, add the reminders again.</p>
+    <ul class="klist" id="x-list"></ul>
+
+    <section class="kpanel">
+      <h2>Add an item by hand</h2>
+      <div class="kadd">
+        <select id="x-item" aria-label="Item"></select>
+        <label class="kdate">Expires <input type="date" id="x-date"></label>
+        <button type="button" class="btn" id="x-add">Add</button>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <ul>
+      <li><a href="/recipes/">All Recipes</a></li>
+      <li><a href="/ingredients/">Recipes by Ingredient</a></li>
+      <li><a href="/pantry.html">Pantry Tool</a></li>
+      <li><a href="/kitchen.html">My Kitchen</a></li>
+      <li><a href="/expiration.html">Expiration Tracker</a></li>
+      <li><a href="/about.html">About</a></li>
+      <li><a href="/contact.html">Contact</a></li>
+      <li><a href="/privacy.html">Privacy Policy</a></li>
+      <li><a href="/privacy.html#cookie-choices" data-consent-settings>Cookie settings</a></li>
+    </ul>
+    <p>&copy; 2026 The Rusty Chef &middot; No taste buds required.</p>
+  </footer>
+  <script src="/assets/app.js?v=202612061215"></script>
+  <script src="/assets/recipes-data.js?v=202611191240"></script>
+  <script src="/assets/receipt.js?v=202611191240"></script>
+  <script src="/assets/kitchen.js?v=202612131215"></script>
+  <script src="/assets/expiration.js?v=202612131215"></script>
+  <script>RC_EXPIRY_init();</script>
+</body>
+</html>

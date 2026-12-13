@@ -19,6 +19,7 @@
     "onion": 30, "garlic": 60, "ginger": 21, "bread": 5, "tortillas": 14,
     "broccoli": 5, "steak": 3, "tofu": 5, "lime-juice": 14, "stew-beef": 2
   };
+  window.RC_SHELF = SHELF; // shared with the Expiration page
   var QUICK = ["eggs", "milk", "chicken", "ground-beef", "bacon", "spinach", "bread", "cheese", "banana", "bell-pepper", "tortillas", "sour-cream"];
   var URGENT_DAYS = 4;
 
